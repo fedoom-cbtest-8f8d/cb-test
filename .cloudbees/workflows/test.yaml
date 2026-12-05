@@ -9,16 +9,18 @@ jobs:
       - name: say hello
         uses: docker://alpine:3.20
         run: echo "hello from own test org"
-  approval:
+  gatea:
+    needs: hello
+    timeout-minutes: 4320
+    delegates: cloudbees-io/manual-approval/custom-job.yml@v1
+    with:
+      approvers: "fedoom+cbd@wearehackerone.com"
+      instructions: "Gate A - only D may approve"
+  gateb:
     needs: hello
     timeout-minutes: 4320
     delegates: cloudbees-io/manual-approval/custom-job.yml@v1
     with:
       approvers: ""
-      instructions: "Own test gate - security research"
-  after:
-    needs: approval
-    steps:
-      - name: after gate
-        uses: docker://alpine:3.20
-        run: echo "gate passed"
+      disallowLaunchByUser: true
+      instructions: "Gate B - triggerer may not approve"
